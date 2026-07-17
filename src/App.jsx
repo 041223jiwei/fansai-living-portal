@@ -3,75 +3,145 @@ import './App.css'
 
 const asset=(name)=>`${import.meta.env.BASE_URL}${name}`
 const phases=[
-  {id:'INPUT',cn:'信号进入',frame:'motion-01-input.png',text:'开放的结构允许信息、故事与智能持续进入。'},
-  {id:'PULSE',cn:'核心响应',frame:'motion-02-pulse.png',text:'中心节点将无形计算转译为可感知的品牌回应。'},
-  {id:'GROW',cn:'有机生长',frame:'motion-03-grow.png',text:'酸性绿枝采用非对称、弹性轨迹，表达生命力。'},
-  {id:'CONTINUE',cn:'品牌延续',frame:'motion-04-continue.png',text:'符号最终接入字标，成为可扩展的统一识别系统。'},
+  {id:'INPUT',cn:'信号进入',frame:'motion-01-input.png',text:'开放结构让信息、内容与新的可能进入品牌系统。'},
+  {id:'PULSE',cn:'核心响应',frame:'motion-02-pulse.png',text:'中心节点把无形计算转译成可被感知的品牌回应。'},
+  {id:'GROW',cn:'有机生长',frame:'motion-03-grow.png',text:'酸性绿枝以非对称、弹性的轨迹展开，注入生命力。'},
+  {id:'CONTINUE',cn:'品牌延续',frame:'motion-04-continue.png',text:'符号接入字标，动作继续进入更完整的品牌体验。'},
 ]
 
 function App(){
   const [phase,setPhase]=useState(0)
   const [playing,setPlaying]=useState(true)
+  const [active,setActive]=useState('idea')
   const videoRef=useRef(null)
-  useEffect(()=>{const els=[...document.querySelectorAll('[data-reveal]')];const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('is-visible')),{threshold:.18});els.forEach(e=>io.observe(e));return()=>io.disconnect()},[])
-  const toggle=()=>{const v=videoRef.current;if(!v)return;if(v.paused){v.play();setPlaying(true)}else{v.pause();setPlaying(false)}}
+
+  useEffect(()=>{
+    const reveals=[...document.querySelectorAll('[data-reveal]')]
+    const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting)entry.target.classList.add('is-visible')
+    }),{threshold:.14})
+    reveals.forEach(node=>revealObserver.observe(node))
+
+    const sections=[...document.querySelectorAll('section[id]')]
+    const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting)setActive(entry.target.id)
+    }),{rootMargin:'-35% 0px -55% 0px'})
+    sections.forEach(node=>sectionObserver.observe(node))
+    return()=>{revealObserver.disconnect();sectionObserver.disconnect()}
+  },[])
+
+  const toggleVideo=()=>{
+    const video=videoRef.current
+    if(!video)return
+    if(video.paused){video.play();setPlaying(true)}else{video.pause();setPlaying(false)}
+  }
+
   return <main>
-    <nav className="nav">
-      <a href="#top" className="brand"><img src={asset('fansai-living-portal-lockup-dark.png')} alt="FansAI"/></a>
-      <div className="navlinks"><a href="#idea">品牌概念</a><a href="#motion">动态实验</a><a href="#system">识别系统</a><a href="#deliver">交付</a></div>
-      <a className="navcta" href="#motion">进入实验 <span>↗</span></a>
+    <nav className="nav" aria-label="主导航">
+      <a href="#top" className="brand" aria-label="返回首页"><img src={asset('fansai-lockup.svg')} alt="FansAI"/></a>
+      <div className="navlinks">
+        {[['idea','品牌概念'],['motion','动态实验'],['system','识别系统'],['deliver','交付']].map(([id,label])=><a key={id} className={active===id?'active':''} href={`#${id}`}>{label}</a>)}
+      </div>
+      <a className="navcta" href="#motion">观看动态实验</a>
     </nav>
 
     <section id="top" className="hero">
-      <img className="hero-bg" src={asset('concept-hero.png')} alt="FansAI 科学品牌视觉场景"/>
-      <div className="hero-mask"/>
+      <img className="hero-field" src={asset('hero-science-field.png')} alt="酸性绿与数据青色构成的计算生物学信号场"/>
       <div className="hero-copy" data-reveal>
-        <div className="kicker"><span>COMPUTATIONAL BIOLOGY × AI</span><span>01 / LIVING PORTAL</span></div>
+        <p className="micro">FANSAI / LIVING PORTAL</p>
         <h1>让智能成为<br/>故事生长的入口</h1>
-        <p>FansAI 将算法、生命与叙事连接为一个持续开放的门户。标志不是静止的答案，而是每一次输入之后的下一次生长。</p>
-        <div className="actions"><a className="primary" href="#motion">播放动态识别</a><a className="secondary" href="#idea">阅读品牌逻辑</a></div>
+        <p className="hero-lead">一个持续接收、回应与生长的智能门户。品牌不再停留于静态标识，而是在每一次连接中形成新的故事。</p>
+        <div className="hero-actions">
+          <a className="button-primary" href="#motion">观看品牌动作</a>
+          <a className="text-link" href="#idea">理解设计逻辑</a>
+        </div>
       </div>
-      <div className="hero-symbol" aria-hidden="true"><img src={asset('fansai-living-portal-symbol-dark.png')} alt=""/></div>
-      <div className="hero-foot"><span>OPEN / LIVING / CONNECTED</span><span>SCROLL TO CONTINUE ↓</span></div>
+      <div className="hero-meta" aria-label="品牌关键词">
+        <span>OPEN</span><span>LIVING</span><span>CONNECTED</span>
+      </div>
+      <a className="scroll-cue" href="#idea">继续探索</a>
     </section>
 
-    <section id="idea" className="idea light" data-reveal>
-      <div className="section-no">01</div><div className="section-head"><span>BRAND PREMISE</span><h2>它不是一枚“科技图标”，<br/>而是一套会生长的科学语言。</h2></div>
-      <div className="idea-body">
-        <div className="idea-symbol"><img src={asset('fansai-living-portal-symbol-light.png')} alt="FansAI Living Portal 符号"/></div>
-        <div className="idea-copy"><p className="lead">“Living Portal” 把 FansAI 的企业特质压缩为一个开放入口：左侧是稳定框架，中部是智能核心，右侧是进入现实世界的连接，向上的酸性绿枝代表生命力与未来性。</p>
-          <div className="principles"><div><b>OPEN</b><span>不封闭，允许新的内容与能力进入。</span></div><div><b>LIVING</b><span>不机械，变化本身就是品牌资产。</span></div><div><b>CONNECTED</b><span>不孤立，符号与字标共享连续曲线。</span></div></div>
+    <section id="idea" className="story-section">
+      <div className="story-intro" data-reveal>
+        <p className="micro">BRAND PREMISE</p>
+        <h2>不是一枚孤立的科技图标，<br/>而是一种可以持续生长的语言。</h2>
+      </div>
+      <div className="story-grid">
+        <div className="symbol-stage" data-reveal>
+          <img src={asset('fansai-symbol.svg')} alt="FansAI Living Portal 标志"/>
+          <p>符号保持开放，连接持续向外延伸。</p>
+        </div>
+        <div className="story-copy" data-reveal>
+          <p className="story-lead">Living Portal 将 FansAI 的核心能力浓缩成一个开放入口：结构提供秩序，节点产生回应，分支则让智能具有生命的方向。</p>
+          <dl className="principle-list">
+            <div><dt>OPEN</dt><dd>不封闭，让新的内容与能力持续进入。</dd></div>
+            <div><dt>LIVING</dt><dd>不机械，让变化本身成为品牌资产。</dd></div>
+            <div><dt>CONNECTED</dt><dd>不孤立，让符号、字标和体验共享同一种节奏。</dd></div>
+          </dl>
         </div>
       </div>
     </section>
 
-    <section id="motion" className="motion dark">
-      <div className="motion-head" data-reveal><div><span className="eyebrow">02 / MOTION LAB</span><h2>把科学逻辑，变成<br/>可播放的品牌动作。</h2></div><p>每个阶段都对应一个可解释的企业含义。点击阶段可查看关键帧，播放视频可观察完整连续性。</p></div>
-      <div className="motion-stage" data-reveal>
+    <section id="motion" className="motion-section">
+      <header className="motion-intro" data-reveal>
+        <div><p className="micro">KINETIC IDENTITY</p><h2>品牌逻辑，<br/>在时间里发生。</h2></div>
+        <p>动效不再作为一张完整“演示页”出现，而是嵌入浏览体验：信号进入、核心响应、分支生长，最后自然接入字标。</p>
+      </header>
+      <div className="motion-media" data-reveal>
         <video ref={videoRef} src={asset('FansAI_LivingSignal_System.mp4')} autoPlay muted loop playsInline poster={asset('motion-04-continue.png')}/>
-        <button className="play" onClick={toggle} aria-label={playing?'暂停':'播放'}>{playing?'Ⅱ':'▶'}</button>
+        <button className="video-control" onClick={toggleVideo}>{playing?'暂停动态':'播放动态'}</button>
       </div>
-      <div className="phase-tabs" data-reveal>{phases.map((p,i)=><button key={p.id} className={phase===i?'active':''} onClick={()=>setPhase(i)}><span>0{i+1}</span><b>{p.id}</b><em>{p.cn}</em></button>)}</div>
-      <div className="phase-detail" data-reveal><img src={asset(phases[phase].frame)} alt={`${phases[phase].id} 动态关键帧`}/><div><span>PHASE 0{phase+1}</span><h3>{phases[phase].id} / {phases[phase].cn}</h3><p>{phases[phase].text}</p></div></div>
+      <div className="phase-nav" data-reveal>
+        {phases.map((item,index)=><button key={item.id} className={phase===index?'active':''} onClick={()=>setPhase(index)}>
+          <span>{String(index+1).padStart(2,'0')}</span><strong>{item.id}</strong><small>{item.cn}</small>
+        </button>)}
+      </div>
+      <div className="phase-story" data-reveal>
+        <div className="phase-frame"><img src={asset(phases[phase].frame)} alt={`${phases[phase].id} 品牌动态关键帧`}/></div>
+        <div className="phase-copy"><p className="micro">CURRENT PHASE</p><h3>{phases[phase].id}</h3><p>{phases[phase].text}</p></div>
+      </div>
     </section>
 
-    <section id="system" className="system light">
-      <div className="system-intro" data-reveal><span className="eyebrow">03 / ONE STRUCTURAL DNA</span><h2>符号与字标，<br/>来自同一种结构基因。</h2><p>统一圆端、连续曲线、开放轮廓与不对称生长，让整套识别既具有精确的科技感，也保留企业需要的活力与亲和力。</p></div>
-      <div className="lockup-display" data-reveal><img src={asset('fansai-living-portal-lockup-light.png')} alt="FansAI 完整字标"/></div>
-      <div className="system-lines" data-reveal><div><span>01</span><b>SOFT TERMINALS</b><p>圆润端点降低机械感。</p></div><div><span>02</span><b>OPEN PATHS</b><p>开放路径代表输入与可能。</p></div><div><span>03</span><b>ASYMMETRIC GROWTH</b><p>非对称分支注入生命力。</p></div><div><span>04</span><b>CONTINUOUS RHYTHM</b><p>连续曲线形成独特字标节奏。</p></div></div>
+    <section id="system" className="system-section">
+      <div className="system-head" data-reveal>
+        <div><p className="micro">ONE STRUCTURAL DNA</p><h2>标志与字标，<br/>共享同一种生命节奏。</h2></div>
+        <p>圆润端点降低机械感，开放路径保留可能，连续曲线建立识别，而非对称生长则让科技保持活力。</p>
+      </div>
+      <div className="lockup-stage" data-reveal><img src={asset('fansai-lockup-light.svg')} alt="FansAI 完整字标"/></div>
+      <div className="system-rail" data-reveal>
+        <div><b>SOFT TERMINALS</b><span>圆端减少拘束</span></div>
+        <div><b>OPEN PATHS</b><span>路径允许进入</span></div>
+        <div><b>ASYMMETRIC GROWTH</b><span>分支制造生命力</span></div>
+        <div><b>CONTINUOUS RHYTHM</b><span>字标形成连续节奏</span></div>
+      </div>
     </section>
 
-    <section className="science dark" data-reveal>
-      <img src={asset('concept-motion-lab.png')} alt="动态实验视觉系统"/>
-      <div className="science-copy"><span className="eyebrow">04 / SCIENTIFIC IMAGINATION</span><h2>计算不是冷色噪声，<br/>而是可被感知的生长。</h2><p>视觉系统借鉴计算生物学中的分支、脉冲、轨迹与终点：酸性绿承担生命信号，青色承担数据深度，近黑背景提供精密而克制的观察场。</p></div>
+    <section className="science-section">
+      <img src={asset('hero-science-field.png')} alt="计算生物学品牌视觉场"/>
+      <div className="science-copy" data-reveal>
+        <p className="micro">SCIENTIFIC IMAGINATION</p>
+        <h2>计算不是冷色噪声，<br/>而是可被感知的生长。</h2>
+        <p>酸性绿承担生命信号，数据青承担计算深度，近黑背景提供精密而克制的观察场。</p>
+      </div>
     </section>
 
-    <section id="deliver" className="deliver light" data-reveal>
-      <span className="eyebrow">05 / BRAND EXPERIENCE SYSTEM</span><h2>一套身份，覆盖展示、传播与数字体验。</h2>
-      <div className="deliver-grid"><article><span>01</span><h3>STATIC IDENTITY</h3><p>符号、字标、横向组合、明暗与单色版本。</p></article><article><span>02</span><h3>KINETIC IDENTITY</h3><p>12 秒品牌揭示、8 秒 Living Signal 动态系统。</p></article><article><span>03</span><h3>PRESENTATION</h3><p>面向审查与汇报的高视觉创意提案。</p></article><article><span>04</span><h3>DIGITAL EXPERIENCE</h3><p>响应式品牌网站与可交互 Motion Lab。</p></article></div>
-      <a className="download" href={asset('FansAI_LivingPortal_Signal_Reveal.mp4')} download>下载品牌动态样片 <span>↓</span></a>
+    <section id="deliver" className="deliver-section">
+      <div className="deliver-heading" data-reveal><p className="micro">BRAND EXPERIENCE SYSTEM</p><h2>从身份识别，延伸到完整体验。</h2></div>
+      <div className="deliver-list" data-reveal>
+        <article><span>01</span><h3>静态识别</h3><p>符号、字标、横向组合与单色版本。</p></article>
+        <article><span>02</span><h3>动态识别</h3><p>品牌揭示、Living Signal 动态系统与关键帧。</p></article>
+        <article><span>03</span><h3>数字体验</h3><p>响应式品牌网站与可交互 Motion Lab。</p></article>
+        <article><span>04</span><h3>传播表达</h3><p>审查提案、社交媒体与品牌发布内容。</p></article>
+      </div>
+      <a className="download" href={asset('FansAI_LivingPortal_Signal_Reveal.mp4')} download>下载品牌动态样片</a>
     </section>
-    <footer className="site-footer"><img src={asset('fansai-living-portal-lockup-dark.png')} alt="FansAI"/><p>FROM SIGNAL TO LIVING STORY.</p><span>© 2026 FANSAI LIVING PORTAL</span></footer>
+
+    <footer className="site-footer">
+      <img src={asset('fansai-lockup.svg')} alt="FansAI"/>
+      <p>FROM SIGNAL TO LIVING STORY.</p>
+      <span>© 2026 FANSAI LIVING PORTAL</span>
+    </footer>
   </main>
 }
 
